@@ -4,6 +4,7 @@ extends Control
 const StoryText := preload("res://game/data/story_text.gd")
 const TextureLoaderUtil := preload("res://game/util/texture_loader.gd")
 const UiStyle := preload("res://game/ui/ui_style.gd")
+const TouchControls := preload("res://game/ui/touch_controls.gd")
 const PAINTING_PATH := "res://assets/image_pipeline/generated/raw/cutscenes/prologue/prologue_07.png"
 
 @onready var title_label: Label = $CenterContainer/VBoxContainer/TitleLabel
@@ -14,7 +15,8 @@ func _ready() -> void:
 	_setup_background()
 	title_label.text = StoryText.CREDITS["title"]
 	body_label.text = StoryText.CREDITS["body"]
-	prompt_label.text = StoryText.CREDITS["prompt"]
+	prompt_label.text = "Tap to return to the title screen" if TouchControls.is_active(get_tree()) \
+		else StoryText.CREDITS["prompt"]
 	title_label.add_theme_font_override("font", UiStyle.TITLE_FONT)
 	for label in [title_label, body_label, prompt_label]:
 		label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.03, 0.9))

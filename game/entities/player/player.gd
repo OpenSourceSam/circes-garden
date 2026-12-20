@@ -5,6 +5,7 @@ const TextureLoaderUtil := preload("res://game/util/texture_loader.gd")
 const SpriteSheet := preload("res://game/util/sprite_sheet.gd")
 const WorldLabel := preload("res://game/util/world_label.gd")
 const GroundShadow := preload("res://game/util/ground_shadow.gd")
+const TouchControls := preload("res://game/ui/touch_controls.gd")
 const CIRCE_IDLE_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_idle.png"
 const CIRCE_WALK_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_walk.png"
 const DUST_TEXTURE_PATH := "res://assets/image_pipeline/generated/raw/sprites/ui/particle_soft.png"
@@ -141,12 +142,15 @@ func refresh_prompt() -> void:
 	var action := "Interact"
 	if _nearby_interactable.has_method("prompt_text"):
 		action = _nearby_interactable.prompt_text()
-	interaction_label.text = "E  %s" % action
+	_key = "A" if TouchControls.is_active(get_tree()) else "E"
+	interaction_label.text = "%s  %s" % [_key, action]
 	_place_key_cap()
 
 ## A small key cap drawn behind the "E" of the prompt, so it reads as a key to press and the
 ## prompt reads as an instruction (a bare E looked like a typo or a name tag).
 var _key_cap: Panel
+## "E" on a keyboard, "A" when the on-screen buttons are in use.
+var _key: String = "E"
 
 func _setup_key_cap() -> void:
 	_key_cap = Panel.new()
@@ -166,7 +170,7 @@ func _place_key_cap() -> void:
 	var font: Font = interaction_label.label_settings.font if interaction_label.label_settings.font else interaction_label.get_theme_font("font")
 	var size: int = interaction_label.label_settings.font_size
 	var text_w := font.get_string_size(interaction_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var key_w := font.get_string_size("E", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var key_w := font.get_string_size(_key, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var line_h := font.get_height(size)
 	var x0 := (interaction_label.size.x - text_w) / 2.0
 	_key_cap.position = Vector2(x0 - 4.0, interaction_label.size.y - line_h - 1.0)

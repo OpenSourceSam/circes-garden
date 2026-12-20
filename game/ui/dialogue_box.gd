@@ -11,6 +11,7 @@ signal line_cue(dialogue_id: String, cue: String)
 const TextureLoaderUtil := preload("res://game/util/texture_loader.gd")
 const StoryText := preload("res://game/data/story_text.gd")
 const UiStyle := preload("res://game/ui/ui_style.gd")
+const TouchControls := preload("res://game/ui/touch_controls.gd")
 const PORTRAITS := {
 	"Circe": "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_idle.png",
 	"Hermes": "res://assets/image_pipeline/generated/raw/sprites/characters/hermes/hermes_idle.png",
@@ -20,6 +21,8 @@ const PORTRAIT_REGION := Rect2(16, 10, 32, 32)
 const CHARS_PER_SECOND := 55.0
 const MAX_BOX_WIDTH := 900.0
 const BOX_HEIGHT := 230.0
+
+var _continue_prompt: Label
 
 var panel: PanelContainer
 var portrait: TextureRect
@@ -124,6 +127,7 @@ func _build_text_column() -> VBoxContainer:
 	column.add_child(dialogue_label)
 
 	var continue_prompt := Label.new()
+	_continue_prompt = continue_prompt
 	continue_prompt.name = "ContinuePrompt"
 	continue_prompt.text = "Enter  continue"
 	continue_prompt.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -168,6 +172,7 @@ func _display_current_line() -> void:
 	var text: String = line.get("text", "")
 	speaker_label.text = speaker
 	dialogue_label.text = _to_bbcode(text)
+	_continue_prompt.text = "Tap  continue" if TouchControls.is_active(get_tree()) else "Enter  continue"
 	dialogue_label.visible_characters = 0
 	_type_progress = 0.0
 	_typing = true

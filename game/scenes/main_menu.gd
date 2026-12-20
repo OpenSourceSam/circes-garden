@@ -14,6 +14,8 @@ const INK := Color(0.1, 0.06, 0.04, 0.9)
 @onready var start_button: Button = $CenterContainer/VBoxContainer/StartButton
 
 func _ready() -> void:
+	# The Start button is tapped directly, so no on-screen d-pad here.
+	add_to_group("touch_controls_off")
 	_build_background()
 	_place_title_block()
 	title_label.text = StoryText.MENU["title"]

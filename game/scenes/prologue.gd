@@ -3,6 +3,7 @@ extends Control
 
 const TextureLoaderUtil = preload("res://game/util/texture_loader.gd")
 const StoryText := preload("res://game/data/story_text.gd")
+const TouchControls := preload("res://game/ui/touch_controls.gd")
 
 var _screens: Array = [
 	{
@@ -53,7 +54,11 @@ var _transitioning: bool = false
 var _drift: Tween
 
 func _ready() -> void:
+	# On a touch screen a tap continues and the overlay's Skip pill sends ui_cancel.
+	add_to_group("touch_skippable")
 	_build_ui()
+	if TouchControls.is_active(get_tree()):
+		_prompt_label.text = "Tap  continue"
 	_show_screen(0)
 
 func _build_ui() -> void:

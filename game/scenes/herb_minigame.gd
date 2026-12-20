@@ -4,13 +4,15 @@ extends CanvasLayer
 ## 3 cards, then 4, then 5. A wrong herb or running out of time is a failure: Hermes drinks the brew,
 ## the colour drains, the screen flashes twice and shakes, and he falls over. After two failures in one
 ## round he shows one card fewer, so nobody is stuck here.
-## Keyboard and controller: left/right move between the herbs, A / E / Enter pick. Mouse and touch: click.
+## Keyboard and controller: left/right move between the herbs, A / E / Enter pick. Mouse and touch: click
+## or tap a card (the on-screen d-pad stays hidden here).
 
 signal minigame_completed()
 
 const TextureLoaderUtil = preload("res://game/util/texture_loader.gd")
 const UiStyle := preload("res://game/ui/ui_style.gd")
 const StoryText := preload("res://game/data/story_text.gd")
+const TouchControls := preload("res://game/ui/touch_controls.gd")
 const MOLY_ICON := "res://assets/image_pipeline/generated/raw/sprites/ui/icon_moly.png"
 const CARD_FLOWER := "res://assets/image_pipeline/generated/raw/sprites/ui/card_back_flower.png"
 const HERB_PATH := "res://assets/image_pipeline/generated/raw/sprites/ui/herb_%s.png"
@@ -85,6 +87,8 @@ var _speech_label: Label
 
 func _ready() -> void:
 	layer = 20
+	# The herb cards are tapped directly, so no on-screen d-pad here.
+	add_to_group("touch_controls_off")
 	_rng.randomize()
 	for herb in HERBS:
 		_textures[herb] = TextureLoaderUtil.load_texture(HERB_PATH % herb)
@@ -215,7 +219,9 @@ func _build_ui() -> void:
 		sprig.modulate = Color(0.25, 0.22, 0.2, 0.8)
 		_progress_row.add_child(sprig)
 
-	var keys := _label("Left / right to choose, E or Enter to pick, or click", 20, Color(UiStyle.TEXT, 0.7))
+	var hint_text := "Tap a herb to pick it" if TouchControls.is_active(get_tree()) \
+		else "Left / right to choose, E or Enter to pick, or click"
+	var keys := _label(hint_text, 20, Color(UiStyle.TEXT, 0.7))
 	vbox.add_child(keys)
 
 	_set_choices_shown(false)

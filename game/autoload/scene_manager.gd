@@ -4,6 +4,8 @@ extends Node
 
 signal transition_finished
 
+const TouchControls := preload("res://game/ui/touch_controls.gd")
+
 var _fade_layer: ColorRect = null
 var _is_transitioning: bool = false
 
@@ -24,6 +26,10 @@ func _create_fade_layer() -> void:
 
 func _add_fade_layer() -> void:
 	get_tree().root.add_child(_fade_layer)
+	# On-screen d-pad and A button for phones; it hides itself on desktops and controllers.
+	var touch := TouchControls.new()
+	touch.name = "TouchControls"
+	get_tree().root.add_child(touch)
 
 # ============================================
 # SCENE CHANGES
