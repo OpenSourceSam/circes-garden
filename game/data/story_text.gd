@@ -233,6 +233,14 @@ const FARM_STEPS := {
 	"harvest": ["The moly has flowered! Pick all three", "%d of 3 picked"],
 }
 
+## The same quests once Circe is across the water (at the cove), or home again.
+const QUEST_AT_COVE := {
+	"quest_4_active": "Walk up to Scylla and give her the potion",
+}
+const QUEST_AT_HOME := {
+	"quest_5_active": "Talk to Hermes, by the two columns",
+}
+
 ## Keys match the flags quest_display.gd checks, latest quest first. Say where to go, not only what to do.
 const QUEST_TITLES := {
 	"game_complete": "Tend your garden",

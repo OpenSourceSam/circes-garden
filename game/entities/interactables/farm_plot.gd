@@ -37,16 +37,22 @@ func interact() -> void:
 		if GameState.plant_seed(plot_id):
 			AudioController.play_sfx("plant")
 			_sparkle(Color(0.75, 0.6, 0.4), 10)
-			DialogueBox.open(self, "farm_planting")
+			_say_once("farm_planting")
 		else:
 			DialogueBox.open(self, "farm_no_seeds")
 	elif plot_data.get("ready", false):
 		GameState.harvest_crop(plot_id)
 		AudioController.play_sfx("harvest")
 		_sparkle(Color(1.0, 0.95, 0.7), 22)
-		DialogueBox.open(self, "farm_harvest")
+		_say_once("farm_harvest")
 	else:
 		DialogueBox.open(self, "farm_growing")
+
+## The first plant and the first harvest get their lines; after that the garden work flows.
+func _say_once(id: String) -> void:
+	if not GameState.get_flag("said_" + id):
+		GameState.set_flag("said_" + id)
+		DialogueBox.open(self, id)
 
 func prompt_text() -> String:
 	var plot_data = GameState.farm_plots.get(plot_id)

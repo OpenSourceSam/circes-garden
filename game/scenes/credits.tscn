@@ -37,7 +37,7 @@ alignment = 1
 layout_mode = 2
 text = "Circe's Garden"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 72
 theme_override_colors/font_color = Color(0.93, 0.88, 0.78, 1)
 
 [node name="BodyLabel" type="Label" parent="CenterContainer/VBoxContainer"]
@@ -46,12 +46,12 @@ text = "Ending"
 custom_minimum_size = Vector2(880, 0)
 horizontal_alignment = 1
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(0.88, 0.9, 0.95, 1)
 
 [node name="PromptLabel" type="Label" parent="CenterContainer/VBoxContainer"]
 layout_mode = 2
 text = "Press A / E to return to menu"
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(0.65, 0.68, 0.74, 1)

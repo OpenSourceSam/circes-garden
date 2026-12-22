@@ -8,6 +8,9 @@ var panel: PanelContainer
 var day_label: Label
 var quest_label: Label
 var count_label: Label
+## Everything below this line on the map is Scylla's side.
+const COVE_TOP := 1800.0
+var _at_cove := false
 
 var _quest_texts: Dictionary = StoryText.QUEST_TITLES.duplicate(true)
 
@@ -75,6 +78,14 @@ func _build_ui() -> void:
 	count_label.add_theme_color_override("font_color", UiStyle.GOLD_TEXT)
 	vbox.add_child(count_label)
 
+## The goal also depends on which side of the water Circe is on.
+func _process(_delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var at_cove := player != null and player.global_position.y > COVE_TOP
+	if at_cove != _at_cove:
+		_at_cove = at_cove
+		_refresh()
+
 func _on_flag_changed(_flag: String, _value: bool) -> void:
 	_refresh()
 
@@ -107,6 +118,8 @@ func _refresh() -> void:
 					count_text = "1 night to go"
 			else:
 				quest_text = _quest_texts.get(quest_flag, "Unknown quest")
+				var here: Dictionary = StoryText.QUEST_AT_COVE if _at_cove else StoryText.QUEST_AT_HOME
+				quest_text = here.get(quest_flag, quest_text)
 			break
 
 	var changed: bool = quest_label.text != quest_text
