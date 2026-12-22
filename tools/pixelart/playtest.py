@@ -38,6 +38,7 @@ BAD_CONSOLE = ("No loader found", "Failed to load resource", "Uncaught", "ERROR:
 #   wait                  just wait
 #   wait_for <substring>  wait until a console line contains it (wait = timeout)
 #   interact <substring>  press E; if no console line with substring appears, nudge and retry
+#   brew                  the potion: flowers, stirring, finale
 #   minigame              play the herb flash cards from the printed answer until "[Minigame] complete"
 SCRIPTS = {
     "default": [
@@ -180,7 +181,8 @@ SCRIPTS = {
         # The worktable stands beside the path, right of it, below the terrace.
         ("walk", "ArrowUp y<=360", 10.0, None),
         ("walk", "ArrowRight x>=316", 8.0, None),
-        ("interact", "can_sail_to_scylla = true", 6.0, "12_craft"),
+        ("interact", "[Brew] drop", 6.0, "12_brew"),
+        ("brew", "", 90.0, "12b_potion"),
         ("enter", 4, 0.5, None),
         ("walk", "ArrowLeft x<=272", 8.0, None),
         ("walk", "ArrowDown y>=1068", 40.0, "13_boat"),
@@ -428,6 +430,27 @@ class Runner:
             self.pause(0.3)
         return self.seen_since(start, "[Minigame] complete")
 
+    def brew(self, timeout: float) -> bool:
+        """E drops each flower, the arrows pressed round and round stir, Enter closes the finale."""
+        start = len(self.console)
+        deadline = time.time() + timeout
+        ring = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]
+        n = 0
+        while time.time() < deadline and not self.seen_since(start, "[Brew] shown"):
+            if self.seen_since(start, "[Brew] ready"):
+                self.pause(0.2)
+            elif self.seen_since(start, "[Brew] stir"):
+                self.page.keyboard.press(ring[n % 4])
+                n += 1
+                self.pause(0.05)
+            else:
+                self.page.keyboard.press("KeyE")
+                self.pause(0.5)
+        while time.time() < deadline and not self.seen_since(start, "[Brew] complete"):
+            self.pause(0.6)
+            self.page.keyboard.press("Enter")
+        return self.seen_since(start, "[Brew] complete")
+
     def run(self, steps) -> None:
         for action, value, wait, label in steps:
             ok = True
@@ -449,6 +472,8 @@ class Runner:
                 ok = self.wait_for(value, float(wait))
             elif action == "interact":
                 ok = self.interact(value, float(wait))
+            elif action == "brew":
+                ok = self.brew(float(wait))
             elif action == "minigame":
                 ok = self.minigame(float(wait))
             if not ok:

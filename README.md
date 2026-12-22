@@ -23,7 +23,7 @@ Play on a laptop or desktop with a keyboard (Chrome, Edge or Firefox). On a phon
 6. He gives you a memory test: watch the herbs he shows, then pick them back in the same order. **Left** and **right** choose, **E** picks; on a phone, tap them. Three rounds win.
 
 Those five minutes show the core of the game: the story, the characters and the herb lesson.
-The whole game takes about 20 minutes, through farming, brewing a potion, sailing to the monster Scylla, and the ending.
+The whole game takes about 20 minutes, through farming, stirring up a potion, sailing to the monster Scylla, and the ending.
 
 ## The story
 

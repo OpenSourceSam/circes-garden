@@ -113,9 +113,7 @@ const LINES := {
 		{"speaker": "Circe", "text": "Back to the garden. The moly won't pull itself up."},
 	],
 	"crafting_success": [
-		{"speaker": "", "text": "*You grind the black roots to powder and crush the white petals by hand.*"},
-		{"speaker": "", "text": "*You stir. The draught clears, then gleams, like moonlight caught in a jar.*"},
-		{"speaker": "Circe", "text": "The Calming Draught. The strongest thing I know how to make."},
+		{"speaker": "", "text": "*The draught gleams in its jar like caught moonlight.*"},
 		{"speaker": "Circe", "text": "Now I sail south, and face what I made."},
 	],
 	"boat_blocked": [
@@ -201,6 +199,19 @@ const HERB_CLUES := {
 	"wild_carrot": "One flat white top",
 	"bilberry": "Pink buds, blue berries",
 }
+
+## Brewing (brewing.gd). "touch" shows on phones, "keys" on laptops and controllers.
+const BREW_TEXT := {
+	"drop": {"title": "Add the moly", "touch": "Tap all three flowers, or drag them into the pot.",
+		"keys": "Click the three flowers, or press E for each one."},
+	"stir": {"title": "Stir hard!", "touch": "Grab the spoon and circle your finger. Faster makes it glow!",
+		"keys": "Click the spoon and circle the mouse. Or press the arrow keys round and round."},
+	"made": {"title": "You made the Calming Potion!", "touch": "The strongest thing you know how to make. Tap to continue.",
+		"keys": "The strongest thing you know how to make. Enter to continue."},
+}
+
+## Over the bar, from a still pot to a nearly finished one.
+const BREW_WORDS := ["Stir!", "Faster!", "It's glowing!", "Keep it up!", "Almost there!"]
 
 ## Hermes reacts to each round won; the lesson takes them in order.
 const MINIGAME_CORRECT_QUIPS := [

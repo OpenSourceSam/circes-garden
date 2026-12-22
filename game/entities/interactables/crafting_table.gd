@@ -4,6 +4,7 @@ extends Area2D
 const TextureLoaderUtil := preload("res://game/util/texture_loader.gd")
 const StoryText := preload("res://game/data/story_text.gd")
 const DialogueBox := preload("res://game/ui/dialogue_box.gd")
+const Brewing := preload("res://game/scenes/brewing.gd")
 const CRAFTING_TEXTURE_PATH := "res://assets/image_pipeline/generated/raw/sprites/entities/crafting_table.png"
 
 @onready var sprite: Sprite2D = $Sprite
@@ -15,9 +16,10 @@ func _ready() -> void:
 func interact() -> void:
 	if not GameState.get_flag("quest_3_active"):
 		DialogueBox.open(self, "crafting_not_ready")
-	elif GameState.brew_calming_draught():
-		AudioController.play_sfx("ui_confirm")
-		DialogueBox.open(self, "crafting_success")
+	elif GameState.has_item("moly", GameState.MOLY_PER_DRAUGHT):
+		var brewing := Brewing.new()
+		brewing.brewed.connect(func(): DialogueBox.open(self, "crafting_success"))
+		get_tree().root.add_child(brewing)
 	else:
 		var lines: Array = StoryText.LINES["crafting_need_more"].duplicate(true)
 		lines[0]["text"] = lines[0]["text"] % GameState.get_item_count("moly")

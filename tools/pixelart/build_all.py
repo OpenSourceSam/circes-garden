@@ -73,6 +73,7 @@ def main() -> int:
     for rel, img in images.items():
         save(img, RAW / rel)
     scylla_big.write_data()
+    print("brewing scene, pig pen and Circe's extra poses: run flourish.py")
     print(f"wrote {len(images)} files under {RAW} and {scylla_big.OUT_GD}")
     return 0
 

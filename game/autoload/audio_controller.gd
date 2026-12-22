@@ -25,6 +25,9 @@ const SFX_SOUNDS: Dictionary = {
 	"harvest": "res://assets/audio/sfx/success_fanfare.wav",
 	"catch": "res://assets/audio/sfx/catch_chime.wav",
 	"failure": "res://assets/audio/sfx/failure_sad.wav",
+	"brew_swish": "res://assets/audio/sfx/brew_swish.wav",
+	"brew_pop": "res://assets/audio/sfx/brew_pop.wav",
+	"brew_fanfare": "res://assets/audio/sfx/brew_fanfare.wav",
 	"urgency": "res://assets/audio/sfx/urgency_tick.wav"
 }
 
@@ -93,7 +96,8 @@ func stop_music(fade_out: bool = true) -> void:
 # SFX
 # ============================================
 
-func play_sfx(sfx_id: String) -> void:
+## `pitch` above 1 plays it higher and shorter, e.g. for a stir that speeds up.
+func play_sfx(sfx_id: String, pitch: float = 1.0) -> void:
 	if not SFX_SOUNDS.has(sfx_id):
 		push_warning("Unknown SFX: %s" % sfx_id)
 		return
@@ -106,11 +110,13 @@ func play_sfx(sfx_id: String) -> void:
 	for player in _sfx_players:
 		if not player.playing:
 			player.stream = stream
+			player.pitch_scale = pitch
 			player.play()
 			return
 
 	# Every player is busy: cut off the first one.
 	_sfx_players[0].stream = stream
+	_sfx_players[0].pitch_scale = pitch
 	_sfx_players[0].play()
 
 func _bus_or_master(bus_name: String) -> String:

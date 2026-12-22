@@ -8,6 +8,8 @@ const GroundShadow := preload("res://game/util/ground_shadow.gd")
 const TouchControls := preload("res://game/ui/touch_controls.gd")
 const CIRCE_IDLE_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_idle.png"
 const CIRCE_WALK_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_walk.png"
+const CIRCE_PET_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_pet.png"
+const CIRCE_TOSS_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/circe/circe_toss.png"
 const DUST_TEXTURE_PATH := "res://assets/image_pipeline/generated/raw/sprites/ui/particle_soft.png"
 ## The playable strip is 540 px wide and the map 3500 px tall; keep a margin for the sprite.
 const WALK_BOUNDS := Rect2(16.0, 24.0, 508.0, 3456.0)
@@ -80,6 +82,7 @@ func _report_position(delta: float, moving: bool) -> void:
 	if (moving and _position_report_timer >= POSITION_REPORT_INTERVAL) or (_was_moving and not moving):
 		_position_report_timer = 0.0
 		print("[Player] at %d,%d" % [int(global_position.x), int(global_position.y)])
+		_retarget()      # with two things in reach, walking from one to the other changes the target
 	_was_moving = moving
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -208,10 +211,34 @@ func _place_prompt() -> void:
 	var y := 30.0 if _prompt_below else -34.0 - interaction_label.size.y / 2.0
 	interaction_label.position = Vector2(roundf(x - _prompt_width / 2.0), y)
 
+# ---------------------------------------------------------------- acting (pig_pen.gd)
+
+## Walks to a nearby mark by herself while her controls are off.
+func walk_to(spot: Vector2) -> Signal:
+	var way := spot - global_position
+	_update_animation(way, way.length() > 2.0)
+	var stroll := create_tween()
+	stroll.tween_property(self, "global_position", spot, maxf(0.05, way.length() / speed))
+	return stroll.finished
+
+## Holds one frame of an action, e.g. the hand-down frame of a pat. She is drawn in front of the fence.
+func act(action: String, facing: String, frame: int) -> void:
+	_facing = facing
+	z_index = 2
+	sprite.play("%s_%s" % [action, facing])
+	sprite.pause()
+	sprite.frame = frame
+
+func stop_acting() -> void:
+	z_index = 0
+	_update_animation(Vector2.ZERO, false)
+
 func _setup_animations() -> void:
 	var frames := SpriteFrames.new()
 	SpriteSheet.add_animations(frames, "idle", TextureLoaderUtil.load_texture(CIRCE_IDLE_PATH), SpriteSheet.FOUR_WAY_ROWS, 4.0)
 	SpriteSheet.add_animations(frames, "walk", TextureLoaderUtil.load_texture(CIRCE_WALK_PATH), SpriteSheet.FOUR_WAY_ROWS, 6.0)
+	SpriteSheet.add_animations(frames, "pet", TextureLoaderUtil.load_texture(CIRCE_PET_PATH), SpriteSheet.SIDE_ROWS, 1.0)
+	SpriteSheet.add_animations(frames, "toss", TextureLoaderUtil.load_texture(CIRCE_TOSS_PATH), SpriteSheet.SIDE_ROWS, 1.0)
 	sprite.sprite_frames = frames
 	_update_animation(Vector2.ZERO, false)
 

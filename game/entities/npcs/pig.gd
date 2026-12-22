@@ -8,6 +8,7 @@ const PIG_IDLE_PATH := "res://assets/image_pipeline/generated/raw/sprites/charac
 const PIG_WALK_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/pig/pig_walk.png"
 const PIG_RUN_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/pig/pig_run.png"
 const PIG_EAT_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/pig/pig_eat.png"
+const PIG_HAPPY_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/pig/pig_happy.png"
 const PIG_SLEEP_PATH := "res://assets/image_pipeline/generated/raw/sprites/characters/pig/pig_sleep.png"
 
 @export var roam_radius: float = 80.0
@@ -39,6 +40,7 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	# Sorted with the fences by y (world.gd), so the pen's front rail passes in front of a pig.
 	z_index = 0
+	add_to_group("pigs")
 	_origin = global_position
 	_rng.seed = int(global_position.x * 991.0 + global_position.y * 977.0)
 	_setup_animations()
@@ -48,7 +50,64 @@ func _ready() -> void:
 	_enter_state(start_state if start_state != "" else "idle")
 	sprite.frame = cell % 4
 
+# ---------------------------------------------------------------- called by pig_pen.gd
+
+## True while the pen's fun is on: the pig does as it is asked and stops wandering.
+var _called := false
+var _called_facing := "left"
+var _called_run := false
+var _there := false
+
+func go_to(spot: Vector2, facing: String, run: bool = false) -> void:
+	_called = true
+	_there = false
+	_target = spot
+	_called_facing = facing
+	_called_run = run
+
+func arrived() -> bool:
+	return _there
+
+## Eyes shut, smiling: 0 at ease, 1 leaning up into a hand, 2 settling, 3 flat on its belly.
+func enjoy(frame: int) -> void:
+	sprite.play("happy_%s" % _facing)
+	sprite.pause()
+	sprite.frame = frame
+
+func munch() -> void:
+	sprite.play("eat_%s" % _facing, 1.8)
+
+func hop() -> void:
+	var jump := create_tween()
+	for i in 2:
+		jump.tween_property(sprite, "position:y", -7.0, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		jump.tween_property(sprite, "position:y", 0.0, 0.13).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
+## Back to its own life after a moment.
+func release(after: float) -> void:
+	await get_tree().create_timer(after).timeout
+	_called = false
+	_enter_state("idle")
+
+func _answer_call(delta: float) -> void:
+	if _there:
+		return
+	var way := _target - global_position
+	var step := (run_speed * 1.7 if _called_run else walk_speed * 2.4) * delta
+	if way.length() <= step:
+		global_position = _target
+		_there = true
+		_facing = _called_facing
+		_play_if_exists("idle_%s" % _facing)
+		return
+	global_position += way.normalized() * step
+	_state = "run" if _called_run else "walk"
+	_set_movement_facing(way)
+
 func _process(delta: float) -> void:
+	if _called:
+		_answer_call(delta)
+		return
 	_state_timer -= delta
 	_watch_circe()
 
@@ -92,6 +151,7 @@ func _setup_animations() -> void:
 	SpriteSheet.add_animations(frames, "run", TextureLoaderUtil.load_texture(PIG_RUN_PATH), four, 8.0)
 	SpriteSheet.add_animations(frames, "idle", TextureLoaderUtil.load_texture(PIG_IDLE_PATH), side, 4.5)
 	SpriteSheet.add_animations(frames, "eat", TextureLoaderUtil.load_texture(PIG_EAT_PATH), side, 4.5)
+	SpriteSheet.add_animations(frames, "happy", TextureLoaderUtil.load_texture(PIG_HAPPY_PATH), side, 1.0)
 	SpriteSheet.add_animations(frames, "sleep", TextureLoaderUtil.load_texture(PIG_SLEEP_PATH), side, 4.5)
 	sprite.sprite_frames = frames
 

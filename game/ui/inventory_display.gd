@@ -29,6 +29,7 @@ var _icon_cache: Dictionary = {}
 
 func _ready() -> void:
 	layer = 5
+	add_to_group("hud")
 	_build_ui()
 	_build_icon_cache()
 	GameState.inventory_changed.connect(_on_inventory_changed)

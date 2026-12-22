@@ -51,6 +51,12 @@ func _ready() -> void:
 	var player := PLAYER_SCENE.instantiate()
 	player.global_position = AIAIA_SPAWN
 	add_child(player)
+	# At the pigs' fence: a spot to pet one, and a basket of apples to toss.
+	for spot in [["pet", Vector2(354, 814)], ["feed", Vector2(350, 760)]]:
+		var fun := preload("res://game/entities/interactables/pig_pen.gd").new()
+		fun.kind = spot[0]
+		fun.position = spot[1]
+		add_child(fun)
 	add_child(preload("res://game/util/goal_marker.gd").new())
 	var camera := $Camera2D
 	camera.reparent(player, false)

@@ -23,6 +23,7 @@ func _collect_tests() -> void:
 	_test_files.append("res://tests/unit/test_flags.gd")
 	_test_files.append("res://tests/unit/test_farming.gd")
 	_test_files.append("res://tests/unit/test_touch_controls.gd")
+	_test_files.append("res://tests/unit/test_vigor.gd")
 
 	# Checkpoint tests
 	_test_files.append("res://tests/checkpoints/test_quest_0_prologue.gd")
