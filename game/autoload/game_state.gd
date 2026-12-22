@@ -155,6 +155,24 @@ func advance_day() -> void:
 	day_advanced.emit(current_day)
 	print("[GameState] Day %d" % current_day)
 
+## Nights until this plot flowers: 0 when it is ready, -1 when nothing is planted there.
+func nights_left(position: Vector2i) -> int:
+	if not farm_plots.has(position):
+		return -1
+	return maxi(0, DAYS_TO_MATURE - (current_day - int(farm_plots[position]["planted_day"])))
+
+## What quest 2 needs next, for the goal box: ["harvest", picked], ["plant", planted] or
+## ["sleep", nights until the next moly flowers].
+func farm_step() -> Array:
+	var nights := DAYS_TO_MATURE
+	for plot in farm_plots:
+		if farm_plots[plot].get("ready", false):
+			return ["harvest", get_item_count("moly")]
+		nights = mini(nights, nights_left(plot))
+	if has_item("moly_seed"):
+		return ["plant", HERB_LESSON_SEEDS - get_item_count("moly_seed")]
+	return ["sleep", nights]
+
 # ============================================
 # QUEST STEPS
 # ============================================

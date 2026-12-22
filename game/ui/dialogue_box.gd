@@ -19,8 +19,8 @@ const PORTRAITS := {
 ## Head and shoulders of the first (standing, facing down) frame of a 64-px character sheet.
 const PORTRAIT_REGION := Rect2(16, 10, 32, 32)
 const CHARS_PER_SECOND := 55.0
-const MAX_BOX_WIDTH := 900.0
-const BOX_HEIGHT := 230.0
+const MAX_BOX_WIDTH := 1020.0
+const BOX_HEIGHT := 270.0
 
 var _continue_prompt: Label
 
@@ -61,7 +61,7 @@ func _build_ui() -> void:
 	# Bottom-centre, never wider than the portrait screen allows.
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	var viewport_width := get_viewport().get_visible_rect().size.x
-	var box_width := minf(viewport_width - 100.0, MAX_BOX_WIDTH)
+	var box_width := minf(viewport_width - 60.0, MAX_BOX_WIDTH)
 	panel.offset_left = (viewport_width - box_width) / 2.0
 	panel.offset_right = -panel.offset_left   # right edge is anchored to the screen's right side
 	panel.offset_bottom = -30
@@ -104,7 +104,7 @@ func _build_text_column() -> VBoxContainer:
 	speaker_label = Label.new()
 	speaker_label.name = "SpeakerLabel"
 	speaker_label.add_theme_font_override("font", UiStyle.TITLE_FONT)
-	speaker_label.add_theme_font_size_override("font_size", 28)
+	speaker_label.add_theme_font_size_override("font_size", 36)
 	speaker_label.add_theme_color_override("font_color", Color(0.9, 0.8, 0.6, 1.0))
 	column.add_child(speaker_label)
 
@@ -118,8 +118,8 @@ func _build_text_column() -> VBoxContainer:
 	dialogue_label.fit_content = true
 	dialogue_label.scroll_active = false
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_label.add_theme_font_size_override("normal_font_size", 28)
-	dialogue_label.add_theme_font_size_override("italics_font_size", 28)
+	dialogue_label.add_theme_font_size_override("normal_font_size", 36)
+	dialogue_label.add_theme_font_size_override("italics_font_size", 36)
 	dialogue_label.add_theme_font_override("italics_font", UiStyle.ITALIC_FONT)
 	dialogue_label.add_theme_color_override("default_color", Color(1, 0.97, 0.9, 1))
 	dialogue_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -129,9 +129,9 @@ func _build_text_column() -> VBoxContainer:
 	var continue_prompt := Label.new()
 	_continue_prompt = continue_prompt
 	continue_prompt.name = "ContinuePrompt"
-	continue_prompt.text = "Enter  continue"
+	continue_prompt.text = "Enter to continue"
 	continue_prompt.size_flags_horizontal = Control.SIZE_SHRINK_END
-	continue_prompt.add_theme_font_size_override("font_size", 21)
+	continue_prompt.add_theme_font_size_override("font_size", 30)
 	continue_prompt.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 1.0))
 	column.add_child(continue_prompt)
 	return column
@@ -172,7 +172,7 @@ func _display_current_line() -> void:
 	var text: String = line.get("text", "")
 	speaker_label.text = speaker
 	dialogue_label.text = _to_bbcode(text)
-	_continue_prompt.text = "Tap  continue" if TouchControls.is_active(get_tree()) else "Enter  continue"
+	_continue_prompt.text = "Tap to continue" if TouchControls.is_active(get_tree()) else "Enter to continue"
 	dialogue_label.visible_characters = 0
 	_type_progress = 0.0
 	_typing = true

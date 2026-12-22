@@ -14,12 +14,11 @@ listed too. Nothing scores 5: each row says what the last point would take or wh
 | Build and release | 4 | One command (`tools/build_web.sh`) imports, tests, exports and screenshots. Web export tuned for GitHub Pages (threads off); Windows export; a debug-signed Android APK, not yet tried on a device (`PLATFORMS.md`). |
 | Documentation | 4 | `README.md` (play, controls, how it was built), `PLATFORMS.md`, `docs/MAKING-OF.md`, `CLAUDE.md` (the spec the code was written against), this file. |
 | Human-AI collaboration | 4 | The human chose the book, the ending, the scope, the art direction and the acceptance bar, reviewed screenshots and dialogue samples, and approved each phase. The AI wrote code, tools, text drafts and ran the verification loop. The division is recorded in `docs/MAKING-OF.md`. |
-| Polish | 3 | Readable maps, consistent characters, a title subtitle, a herb lesson with real herb pictures. Still missing: sound design with known sources, touch controls, a settings screen. |
+| Polish | 3 | Readable maps, consistent characters, a title subtitle, a herb lesson with real herb pictures. Still missing: sound design with known sources, a settings screen. |
 
 ## Gaps I know about
 
 - Audio tracks have no recorded source yet; they are placeholders until that is settled.
-- No touch controls, so phones can only watch.
 - Collision is tile-based; walking around the house and the pier is fine, but not pixel-tight.
 - Scylla is the one character still drawn by code rather than from an open asset, because no six-headed
   monster exists in the LPC packs.

@@ -17,12 +17,17 @@ const LINES := {
 		{"speaker": "Hermes", "text": "She eats sailors now, six at a time. The gods don't mind; think of all the prayers."},
 		{"speaker": "Circe", "text": "I made her what she is. That makes her mine to mend."},
 		{"speaker": "Hermes", "text": "Then you want moly: black root, white flower. It breaks spells, if anything does."},
-		{"speaker": "Hermes", "text": "First, show me you know it from nightshade. I won't be blamed for a second monster."},
+		{"speaker": "Hermes", "text": "First, a memory test. I show you herbs, and you show me the same ones back."},
+	],
+	"hermes_seeds": [
+		{"speaker": "Hermes", "text": "You passed, and I'm still standing. Here: three moly seeds."},
+		{"speaker": "Hermes", "text": "Plant one in each of the three garden beds, just down the path."},
+		{"speaker": "Hermes", "text": "Then sleep at your house, the one with the blue door. Three nights, and they flower."},
 	],
 	"hermes_farming": [
 		{"speaker": "Hermes", "text": "Now the dull part: farming. I'll supervise, which is the hard part."},
 		{"speaker": "Circe", "text": "You've watched me garden for years. You've never once held a spade."},
-		{"speaker": "Hermes", "text": "Plant my moly in the three plots, then sleep. Three nights, and it flowers."},
+		{"speaker": "Hermes", "text": "Plant my moly in the three beds, then sleep at your house. Three nights, and it flowers."},
 		{"speaker": "Circe", "text": "Your moly? I found it and named it."},
 		{"speaker": "Hermes", "text": "And I tell the story better. That's how credit works, witch."},
 		{"speaker": "Hermes", "text": "Be patient. Mortals manage it, and they have far less time than you."},
@@ -168,16 +173,38 @@ const CREDITS := {
 	"prompt": "Press Enter to return to the title screen",
 }
 
-## Hermes' flash cards (herb_minigame.gd): he shows herbs one at a time, pictures only, and Circe hands
-## them back in order. He drinks the brew, so a mistake ends with a god on the floor.
+## Hermes' memory test (herb_minigame.gd): he shows herbs one at a time and Circe picks them back in
+## order. Plain instructions here; the jokes are in "intro" and in the failure lines below. "fewer"
+## keeps one %d (how many herbs the easier try has).
 const FLASH_TEXT := {
-	"intro": "I show each herb once. Hand them back in order. I'll drink whatever you brew, so do try.",
-	"watch": "Watch closely.",
-	"repeat": "Now hand them to me, in order.",
-	"lookalikes": "Look-alikes: wild carrot has no purple spots on its stem. Bilberries are blue, not black.",
-	"fewer": "Hermes sighs and shows you one card fewer.",
-	"order_was": "The order was:",
-	"win": "Hermes tosses you moly seeds, almost impressed.",
+	"title": "Hermes' Memory Test",
+	"rounds": "Three rounds: 3 herbs, then 4, then 5",
+	"intro": "I drink whatever you brew. Do try to get it right.",
+	"keys": "Left and right to move, E or Enter to pick",
+	"watch": "Remember this order",
+	"showed": "Hermes showed",
+	"picked": "You picked",
+	"round_won": "All correct!",
+	"again": "Try again, new herbs",
+	"fewer": "Easier: only %d herbs",
+	"passed": "You passed!",
+	"win": "Hermes tosses you three moly seeds.",
+}
+
+## The three steps on the rules card. {pick} becomes "Tap" on a touch screen, "Pick" otherwise.
+const FLASH_RULES := [
+	["Watch", "Hermes shows you herbs, one at a time."],
+	["Repeat", "{pick} the same herbs in the same order."],
+	["Be quick", "You get about 3 seconds for each herb."],
+]
+
+## How to know each herb at a glance, shown while Hermes holds it up. Say what the picture shows.
+const HERB_CLUES := {
+	"moly": "White star flower, black root",
+	"nightshade": "Purple bells, black berries",
+	"hemlock": "Thin, open sprays",
+	"wild_carrot": "One flat white top",
+	"bilberry": "Pink buds, blue berries",
 }
 
 ## Hermes reacts to each round won; the lesson takes them in order.
@@ -199,17 +226,20 @@ const FLASH_FAIL_SLOW := [
 	"Scylla eats six sailors in the time you take to pick one herb.",
 ]
 
-## Shown instead of the quest 2 title once the moly has flowered.
-const QUEST_HARVEST := "The moly has flowered. Harvest it"
+## Quest 2 one step at a time (GameState.farm_step), each with a count under it.
+const FARM_STEPS := {
+	"plant": ["Plant moly seeds in the three garden beds", "%d of 3 planted"],
+	"sleep": ["Sleep at your house until the moly flowers", "%d nights to go"],
+	"harvest": ["The moly has flowered! Pick all three", "%d of 3 picked"],
+}
 
-## Keys match the flags quest_display.gd checks, latest quest first.
+## Keys match the flags quest_display.gd checks, latest quest first. Say where to go, not only what to do.
 const QUEST_TITLES := {
 	"game_complete": "Tend your garden",
-	"quest_5_active": "Sail home and find Hermes",
-	"quest_4_active": "Sail south and give Scylla the draught",
-	"quest_3_active": "Brew the Calming Draught at your table",
-	"quest_2_active": "Grow three moly. Sleep to pass the days",
-	"quest_1_active": "Find Hermes. Prove you know your herbs",
+	"quest_5_active": "Take the boat home and talk to Hermes",
+	"quest_4_active": "Take the boat at the south beach. Give Scylla the potion",
+	"quest_3_active": "Brew the potion at your worktable, by the well",
+	"quest_1_active": "Talk to Hermes, by the two columns",
 }
 
 const MENU := {

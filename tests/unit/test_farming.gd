@@ -12,6 +12,7 @@ func run(game_state: Node) -> bool:
 	all_passed = _test_crop_growth() and all_passed
 	all_passed = _test_harvest_crop() and all_passed
 	all_passed = _test_day_advanced_signal() and all_passed
+	all_passed = _test_farm_step() and all_passed
 
 	return all_passed
 
@@ -127,3 +128,26 @@ func _test_day_advanced_signal() -> bool:
 
 func _on_day_advanced(new_day: int) -> void:
 	_observed_day_signal = new_day
+
+## The goal box follows quest 2 step by step: plant, sleep, harvest, each with its count.
+func _test_farm_step() -> bool:
+	gs.new_game()
+	gs.complete_herb_lesson()
+	var got: Array = [gs.farm_step()]
+	for i in 3:
+		gs.plant_seed(Vector2i(i, 0))
+		got.append(gs.farm_step())
+	for i in 3:
+		gs.advance_day()
+		got.append(gs.farm_step())
+	gs.harvest_crop(Vector2i(0, 0))
+	got.append(gs.farm_step())
+	var want := [["plant", 0], ["plant", 1], ["plant", 2], ["sleep", 3], ["sleep", 2], ["sleep", 1], ["harvest", 0], ["harvest", 1]]
+	if got != want:
+		push_error("farm_step gave %s, expected %s" % [got, want])
+		return false
+	if gs.nights_left(Vector2i(0, 0)) != -1 or gs.nights_left(Vector2i(1, 0)) != 0:
+		push_error("nights_left should be -1 for a bare plot and 0 for a ready one")
+		return false
+	print("  └─ Goal steps: plant, sleep, harvest with counts")
+	return true

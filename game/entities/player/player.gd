@@ -12,6 +12,8 @@ const DUST_TEXTURE_PATH := "res://assets/image_pipeline/generated/raw/sprites/ui
 ## The playable strip is 540 px wide and the map 3500 px tall; keep a margin for the sprite.
 const WALK_BOUNDS := Rect2(16.0, 24.0, 508.0, 3456.0)
 const POSITION_REPORT_INTERVAL := 0.1
+## The camera shows the full width of the strip.
+const SCREEN_WIDTH := 540.0
 
 @export var speed: float = 100.0
 
@@ -26,7 +28,7 @@ var _dust: CPUParticles2D
 
 func _ready() -> void:
 	add_to_group("player")
-	WorldLabel.setup(interaction_label, -30.0)
+	WorldLabel.setup(interaction_label, -30.0, true, 18)
 	interaction_label.hide()
 	_setup_key_cap()
 	GroundShadow.attach(self, Vector2(0, 18), Vector2(13, 5))
@@ -58,6 +60,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	global_position = global_position.clamp(WALK_BOUNDS.position, WALK_BOUNDS.end)
 	var moving := input_dir.length() > 0.01
+	if moving and interaction_label.visible:
+		_place_prompt()
 	_update_animation(input_dir, moving)
 	_dust.emitting = moving
 	if moving:
@@ -146,23 +150,31 @@ func refresh_prompt() -> void:
 	interaction_label.text = "%s  %s" % [_key, action]
 	_place_key_cap()
 
-## A small key cap drawn behind the "E" of the prompt, so it reads as a key to press and the
-## prompt reads as an instruction (a bare E looked like a typo or a name tag).
+## The prompt sits on a dark label, so it reads over pale stone and over people, and its key letter
+## on a key cap, so it reads as a button to press.
+var _pill: Panel
 var _key_cap: Panel
 ## "E" on a keyboard, "A" when the on-screen buttons are in use.
 var _key: String = "E"
+var _prompt_width: float = 0.0
+var _prompt_below: bool = false
 
 func _setup_key_cap() -> void:
-	_key_cap = Panel.new()
+	_pill = _prompt_panel(Color(0.11, 0.08, 0.06, 0.92), 5)
+	_key_cap = _prompt_panel(Color(0.3, 0.21, 0.12), 3)
+
+func _prompt_panel(color: Color, radius: int) -> Panel:
+	var box := Panel.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.13, 0.08, 0.05, 0.85)
+	style.bg_color = color
 	style.border_color = Color(0.85, 0.72, 0.45)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	_key_cap.add_theme_stylebox_override("panel", style)
-	_key_cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_key_cap.show_behind_parent = true
-	interaction_label.add_child(_key_cap)
+	style.set_corner_radius_all(radius)
+	box.add_theme_stylebox_override("panel", style)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.show_behind_parent = true
+	interaction_label.add_child(box)
+	return box
 
 func _place_key_cap() -> void:
 	if _key_cap == null:
@@ -172,9 +184,23 @@ func _place_key_cap() -> void:
 	var text_w := font.get_string_size(interaction_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var key_w := font.get_string_size(_key, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var line_h := font.get_height(size)
-	var x0 := (interaction_label.size.x - text_w) / 2.0
-	_key_cap.position = Vector2(x0 - 4.0, interaction_label.size.y - line_h - 1.0)
-	_key_cap.size = Vector2(key_w + 8.0, line_h + 1.0)
+	# The label is exactly as wide as its text, so nothing drifts when the text is long.
+	interaction_label.size = Vector2(text_w, line_h)
+	_pill.position = Vector2(-10.0, -3.0)
+	_pill.size = Vector2(text_w + 20.0, line_h + 6.0)
+	_key_cap.position = Vector2(-5.0, 0.0)
+	_key_cap.size = Vector2(key_w + 10.0, line_h)
+	_prompt_width = text_w
+	# Above Circe, or below her when the thing she faces is up there (it would cover Hermes' face).
+	_prompt_below = _nearby_interactable is Node2D and (_nearby_interactable as Node2D).global_position.y < global_position.y - 12.0
+	_place_prompt()
+
+## Keeps the whole prompt on screen when Circe stands near the island's edge.
+func _place_prompt() -> void:
+	var half := _prompt_width / 2.0 + 14.0
+	var x := clampf(global_position.x, half, SCREEN_WIDTH - half) - global_position.x
+	var y := 30.0 if _prompt_below else -34.0 - interaction_label.size.y
+	interaction_label.position = Vector2(roundf(x - _prompt_width / 2.0), y)
 
 func _setup_animations() -> void:
 	var frames := SpriteFrames.new()

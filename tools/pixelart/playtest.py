@@ -49,9 +49,12 @@ SCRIPTS = {
         ("walk", "ArrowUp y<=282", 8.0, None),
         ("interact", "start hermes_intro", 15.0, "03_hermes_talk"),
         ("enter", 12, 1.0, "04_minigame"),  # hermes_intro has 12 lines
+        ("wait_for", "[Minigame] rules ready", 15.0, "04b_rules"),
+        ("key", "Enter", 0.5, None),
         ("wait_for", "[Minigame] round", 15.0, "04b_herb_lesson"),
         ("wait", 0, 2.0, "04c_herb_lesson"),
         ("minigame", "", 300.0, "05_minigame_done"),
+        ("enter", 3, 0.5, None),  # hermes_seeds
         ("hold", "ArrowDown", 3.6, "06_farm"),
         ("hold", "ArrowLeft", 1.0, None),
         ("hold", "ArrowRight", 1.0, "07_walk_right"),
@@ -72,6 +75,7 @@ SCRIPTS = {
         ("enter", 3, 1.5, "g04_minigame"),
         ("minigame", "", 300.0, None),
         ("wait_for", "quest_2_active = true", 20.0, None),
+        ("enter", 3, 0.5, None),  # hermes_seeds
         ("walk", "ArrowDown y>=600", 15.0, None),
         ("walk", "ArrowLeft x<=196", 10.0, None),
         ("interact", "Planted moly", 6.0, "g05_plant"),
@@ -106,6 +110,8 @@ SCRIPTS = {
         ("walk", "ArrowUp y<=282", 8.0, None),
         ("interact", "start hermes_intro", 15.0, None),
         ("enter", 12, 1.0, "L0_intro"),
+        ("wait_for", "[Minigame] rules ready", 15.0, None),
+        ("key", "Enter", 0.5, None),
         ("wait_for", "[Minigame] round 1", 15.0, None),
         ("wait", 0, 1.6, "L1_watch"),
         ("wait_for", "[Minigame] answer", 20.0, "L2_your_turn"),
@@ -128,6 +134,7 @@ SCRIPTS = {
         ("enter", 6, 1.0, "04_minigame"),
         ("minigame", "", 300.0, None),
         ("wait_for", "quest_2_active = true", 20.0, "05_seeds_given"),
+        ("enter", 3, 0.5, None),  # hermes_seeds
         ("walk", "ArrowDown y>=600", 12.0, None),
         ("walk", "ArrowLeft x<=196", 8.0, None),
         ("interact", "Planted moly", 6.0, "06_plant_middle"),
@@ -379,15 +386,16 @@ class Runner:
 
     def minigame(self, timeout: float) -> bool:
         """Hermes' flash cards: the game prints the answer as positions in the row of five herbs
-        ("[Minigame] answer 3,0,4"), with focus on the first herb; move with the arrows and press Enter.
+        ("[Minigame] answer 3,0,4"), with focus on the first herb; Enter leaves the rules card; move with the arrows and press Enter.
         After a failure ("try again ready"), Enter starts the round again."""
         start = len(self.console)
         handled = start
         # A failure from an earlier step may already be waiting for Enter.
         last = next((line for line in reversed(self.console) if "[Minigame]" in line), "")
-        if "try again ready" in last.split("[Minigame]")[-1]:
+        if any(w in last.split("[Minigame]")[-1] for w in ("try again ready", "rules ready")):
             self.page.keyboard.press("Enter")
             self.pause(0.5)
+            handled = len(self.console)
         deadline = time.time() + timeout
         while time.time() < deadline:
             if self.seen_since(start, "[Minigame] complete"):
@@ -403,7 +411,7 @@ class Runner:
                 found = self._ANSWER_RE.findall(line)
                 if found:
                     answer = [int(i) for i in found[-1].split(",")]
-                if "[Minigame] try again ready" in line:
+                if "[Minigame] try again ready" in line or "[Minigame] rules ready" in line:
                     self.page.keyboard.press("Enter")
                     self.pause(0.5)
             if answer:

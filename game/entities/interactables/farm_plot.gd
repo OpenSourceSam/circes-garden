@@ -54,7 +54,8 @@ func prompt_text() -> String:
 		return "Plant a moly seed" if GameState.get_item_count("moly_seed") > 0 else "An empty plot"
 	if plot_data.get("ready", false):
 		return "Harvest the moly"
-	return "Check the moly"
+	var nights := GameState.nights_left(plot_id)
+	return "Moly: 1 more night" if nights == 1 else "Moly: %d more nights" % nights
 
 ## A small one-shot burst: soil when planting, motes of light when the moly comes up.
 func _sparkle(color: Color, amount: int) -> void:

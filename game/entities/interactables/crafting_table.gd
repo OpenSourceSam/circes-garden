@@ -28,7 +28,7 @@ func prompt_text() -> String:
 	if GameState.get_flag("quest_3_complete"):
 		return "Look at your worktable"
 	if GameState.get_flag("quest_3_active"):
-		return "Brew the Calming Draught (%d/%d moly)" % [GameState.get_item_count("moly"), GameState.MOLY_PER_DRAUGHT]
+		return "Brew the potion (uses %d moly)" % GameState.MOLY_PER_DRAUGHT
 	return "Look at your worktable"
 
 func world_label() -> Label:

@@ -39,6 +39,14 @@ func _ready() -> void:
 	_setup_gradient_backgrounds()
 	_build_tileset_visuals()
 
+	# The wide bed holds two plots; stones across it make that plain.
+	var divider := Sprite2D.new()
+	divider.name = "BedDivider"
+	divider.texture = TextureLoaderUtil.load_texture("res://assets/image_pipeline/generated/raw/sprites/entities/bed_divider.png")
+	divider.position = Vector2(160, 607)
+	divider.z_index = -5
+	add_child(divider)
+
 	y_sort_enabled = true
 	var player := PLAYER_SCENE.instantiate()
 	player.global_position = AIAIA_SPAWN

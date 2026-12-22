@@ -35,6 +35,7 @@ STATICS = {
     "sprites/entities/crafting_table.png": (64, 64),
     "sprites/entities/sleep_spot.png": (64, 64),
     "sprites/entities/farm_plot.png": (64, 64),
+    "sprites/entities/bed_divider.png": (16, 64),
     "sprites/entities/farm_plot_stage_empty.png": (64, 64),
     "sprites/entities/farm_plot_stage_empty_v1.png": (64, 64),
     "sprites/entities/farm_plot_stage_planted_v1.png": (64, 64),

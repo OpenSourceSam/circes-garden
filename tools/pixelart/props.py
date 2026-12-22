@@ -169,6 +169,7 @@ def all_props() -> dict[str, Px]:
         "sprites/entities/farm_plot_stage_1.png": garden.plot("stage_1"),
         "sprites/entities/farm_plot_stage_2.png": garden.plot("stage_2"),
         "sprites/entities/farm_plot_stage_ready.png": garden.plot("ready"),
+        "sprites/entities/bed_divider.png": garden.divider(),
         # The second and third beds' own drawings (farm_plot.gd adds _v1 / _v2 by plot number).
         **{f"sprites/entities/farm_plot_stage_{name}_v{v}.png": garden.plot(stage, v)
            for v in (1, 2)

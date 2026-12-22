@@ -45,7 +45,7 @@ What is still needed, in order:
    "install unknown apps" once.
 2. Test with the D-pad: movement, talking, the herb lesson (left/right and A), menus, the boat, the ending.
    Font sizes and the dialogue box should be checked on the 3.92-inch screen; they were sized for a desktop window.
-3. Optional later: touch controls (an on-screen D-pad and A button) so the same APK works on phones.
+3. On phones the on-screen D-pad and A button appear by themselves (`game/ui/touch_controls.gd`).
 
 ## 4. What "finished" would add after that
 

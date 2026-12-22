@@ -20,7 +20,7 @@ Play on a laptop or desktop with a keyboard (Chrome, Edge or Firefox). On a phon
 3. The prologue is a short series of paintings with narration. Press **Enter** to turn each one, or **Esc** to skip it.
 4. On the island, hold the **arrow keys** (or **W A S D**) to walk. The box in the top-left corner always shows what to do next.
 5. Hermes is just above you, on the stone terrace at the top of the screen. Walk up to him and press **E** to talk. Press **Enter** to move the conversation along.
-6. He tests you with herb flash cards: watch the herbs he shows, then pick them back in the same order. **Left** and **right** choose, **E** picks. Three rounds win.
+6. He gives you a memory test: watch the herbs he shows, then pick them back in the same order. **Left** and **right** choose, **E** picks; on a phone, tap them. Three rounds win.
 
 Those five minutes show the core of the game: the story, the characters and the herb lesson.
 The whole game takes about 20 minutes, through farming, brewing a potion, sailing to the monster Scylla, and the ending.
@@ -33,7 +33,7 @@ The draught calms Scylla for one breath. Then she is the monster again. Circe sa
 
 | The prologue | The island | Hermes' herb lesson |
 |---|---|---|
-| ![The prologue: Circe on a cliff at sunset](docs/screenshots/prologue.png) | ![Circe on Aiaia, with Hermes on his terrace](docs/screenshots/terrace.png) | ![Hermes' flash cards: three answer slots above five herb cards](docs/screenshots/lesson.png) |
+| ![The prologue: Circe on a cliff at sunset](docs/screenshots/prologue.png) | ![Circe on Aiaia, with Hermes on his terrace](docs/screenshots/terrace.png) | ![Hermes' memory test: numbered answer slots above five herb cards](docs/screenshots/lesson.png) |
 
 ## How it was made, in plain words
 
@@ -44,7 +44,7 @@ The draught calms Scylla for one breath. Then she is the monster again. Circe sa
 
 ## Known limits
 
-- Keyboard or controller only: no touch controls yet, and no saving.
+- No saving: a game is about 20 minutes, in one sitting. Phones get on-screen controls.
 - The music and sound effects are placeholders.
 
 ---

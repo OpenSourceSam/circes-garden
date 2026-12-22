@@ -109,10 +109,11 @@ def plot(stage: str, variant: int = 0) -> Px:
     _spots(p, XS)
     plants = Px(64, 64)
     if stage == "planted":
-        for x in XS:
-            plants.ellipse(x - 2, BASE_Y - 1, x + 2, BASE_Y + 2, EARTH_D)
-            plants.dot(x, BASE_Y, SEED)
-            plants.dot(x, BASE_Y - 2, LEAF_L)          # the first green tip, so planting shows
+        for x in XS:                                   # a fresh mound with a green tip, so planting shows
+            plants.ellipse(x - 4, BASE_Y - 4, x + 4, BASE_Y + 2, EARTH_L)
+            plants.rect(x - 2, BASE_Y - 4, x + 1, BASE_Y - 3, EARTH_HI)
+            plants.rect(x, BASE_Y - 8, x, BASE_Y - 4, STEM)
+            plants.dot(x - 1, BASE_Y - 8, LEAF_L); plants.dot(x + 1, BASE_Y - 9, LEAF_L)
     elif stage == "stage_1":
         for x in XS:
             _sprout(plants, x, 1)
@@ -128,6 +129,23 @@ def plot(stage: str, variant: int = 0) -> Px:
             plants.dot(gx, gy, GLINT)                  # a few motes of light: the moly is ready
     plants.outline(OUTLINE)
     p.paste(plants, 0, 0)
+    return p
+
+
+def divider() -> Px:
+    """A column of fieldstones across the wide bed, so its two plots read as two (world.tscn)."""
+    p = Px(16, 64)
+    rng = random.Random(7)
+    y = 9
+    while y < 55:
+        h = min(rng.randrange(6, 10), 56 - y)
+        x0, x1 = 4 - rng.randrange(0, 2), 11 + rng.randrange(0, 2)
+        p.rect(x0, y, x1, y + h - 1, rgb("#8d8676"))
+        p.rect(x0 + 1, y, x1 - 1, y, rgb("#c2baa4"))
+        p.rect(x0 + 1, y + 1, x1 - 2, y + 2, rgb("#a69e8a"))
+        p.rect(x0, y + h - 1, x1, y + h - 1, rgb("#4f4a3e"))
+        p.rect(x1, y + 1, x1, y + h - 1, rgb("#6b6556"))
+        y += h
     return p
 
 

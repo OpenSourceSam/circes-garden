@@ -37,6 +37,11 @@ func _current_dialogue_id() -> String:
 		return "hermes_farming"
 	return "hermes_default"
 
+## He hands over the seeds and says where they go, so nobody has to come back and ask.
+func _on_lesson_won() -> void:
+	GameState.complete_herb_lesson()
+	DialogueBox.open(self, "hermes_seeds")
+
 ## In the epilogue Hermes leaves on the line that says so: a flash of gold and he is gone.
 func _on_line_shown(dialogue_id: String, text: String) -> void:
 	if dialogue_id == "hermes_epilogue" and "flicker" in text and visible:
@@ -74,7 +79,7 @@ func _on_dialogue_ended(dialogue_id: String) -> void:
 		var minigame = HERB_MINIGAME.instantiate()
 		minigame.hermes = self  # he drinks the brew when Circe gets it wrong
 		get_tree().root.add_child(minigame)
-		minigame.minigame_completed.connect(GameState.complete_herb_lesson)
+		minigame.minigame_completed.connect(_on_lesson_won)
 	elif dialogue_id == "hermes_epilogue":
 		GameState.finish_epilogue()
 		AudioController.play_music("epilogue")
