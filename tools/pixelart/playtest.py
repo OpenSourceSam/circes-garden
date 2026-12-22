@@ -48,7 +48,7 @@ SCRIPTS = {
         ("wait", 0, 1.0, "02_world_spawn"),
         ("walk", "ArrowUp y<=282", 8.0, None),
         ("interact", "start hermes_intro", 15.0, "03_hermes_talk"),
-        ("enter", 12, 1.0, "04_minigame"),  # hermes_intro has 12 lines
+        ("enter", 12, 1.0, "04_minigame"),  # more than hermes_intro has
         ("wait_for", "[Minigame] rules ready", 15.0, "04b_rules"),
         ("key", "Enter", 0.5, None),
         ("wait_for", "[Minigame] round", 15.0, "04b_herb_lesson"),

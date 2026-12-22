@@ -51,6 +51,7 @@ func _ready() -> void:
 	var player := PLAYER_SCENE.instantiate()
 	player.global_position = AIAIA_SPAWN
 	add_child(player)
+	add_child(preload("res://game/util/goal_marker.gd").new())
 	var camera := $Camera2D
 	camera.reparent(player, false)
 
