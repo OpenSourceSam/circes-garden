@@ -21,6 +21,9 @@ fi
 "$GODOT" --headless --path . --import > build/logs/import.txt 2>&1; echo "import exit $?"
 if [ $RUN_TESTS = 1 ]; then "$GODOT" --headless --path . --script tests/run_all.gd > build/logs/tests.txt 2>&1; echo "tests exit $? : $(grep RESULTS build/logs/tests.txt)"; fi
 "$GODOT" --headless --path . --export-release "Web" "$OUT/index.html" > build/logs/export_web.txt 2>&1; rc=$?
+# Beside the game: the loading picture, and the music, which the game fetches once it is running.
+cp web/loading.webp "$OUT/"; mkdir -p "$OUT/music"
+cp web/music/*.ogg assets/audio/music/world_exploration_bgm.mp3 assets/audio/music/ending_epilogue_bgm.ogg "$OUT/music/"
 echo "export exit $rc"; grep -iE "Template file not found|No export template|failed|Invalid export" build/logs/export_web.txt | head -5
 ls -la "$OUT" | grep -E "index\.(pck|wasm)"
 python tools/pixelart/playtest.py --build "$OUT" --out build/screens --script "$SCRIPT" $EXTRA 2>&1 | grep -vE "^127\.0\.0\.1"

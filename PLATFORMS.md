@@ -5,14 +5,15 @@ Written 2026-10-25 and updated 2026-10-26 (Godot 4.5.1; Web, Windows and Android
 ## 1. Browser build on GitHub Pages (ready now)
 
 What exists: `docs/index.html` plus the `.wasm`, `.pck` and `.js` files, exported with threads off so GitHub Pages
-can serve it without special headers. About 60 MB download; Pages compresses the wasm on the fly.
+can serve it without special headers. About 12 MB to download before it starts (Pages compresses the wasm on the fly);
+the music, in `docs/music/`, follows while the title screen is up. Keep that first download small: phones wait for it.
 
 Publishing steps:
 1. Make the repository public (GitHub Pages on a free account needs that) or create a public copy.
 2. Repository settings, Pages, source "Deploy from a branch", branch `main`, folder `/docs`.
 3. Wait up to ten minutes; the site appears at `https://<account>.github.io/<repository>/`.
 
-Limits: keyboard only, so phones cannot play it; Safari is weaker with WebGL 2 than Chrome and Firefox;
+Phones play by touch, laptops by mouse and keyboard. Limits: Safari is weaker with WebGL 2 than Chrome and Firefox;
 audio starts after the first click.
 
 Rebuild: `tools/build_web.sh --out docs` then commit `docs/`.

@@ -1,5 +1,5 @@
 extends Node
-## Music (one track at a time, with fades) and sound effects (a small pool of players).
+## Music (one looping track at a time, with fades) and sound effects (a small pool of players).
 
 const SFX_POOL_SIZE := 4
 
@@ -12,6 +12,15 @@ const MUSIC_TRACKS: Dictionary = {
 	"world": "res://assets/audio/music/world_exploration_bgm.mp3",
 	"minigame": "res://assets/audio/music/minigame_bgm.mp3",
 	"epilogue": "res://assets/audio/music/ending_epilogue_bgm.ogg"
+}
+
+## On the web the songs are not in the game's package, so the game starts sooner. They are fetched from
+## the music/ folder beside the page (tools/build_web.sh puts them there), the wanted one first.
+const WEB_TRACKS: Dictionary = {
+	"menu": "music/main_menu_theme.ogg",
+	"world": "music/world_exploration_bgm.mp3",
+	"minigame": "music/minigame_bgm.ogg",
+	"epilogue": "music/ending_epilogue_bgm.ogg"
 }
 
 const SFX_SOUNDS: Dictionary = {
@@ -34,6 +43,8 @@ const SFX_SOUNDS: Dictionary = {
 func _ready() -> void:
 	_setup_music_player()
 	_setup_sfx_pool()
+	if OS.has_feature("web"):
+		_setup_web_music()
 	print("[AudioController] Initialized")
 
 func _setup_music_player() -> void:
@@ -62,12 +73,13 @@ func play_music(music_id: String, fade_in: bool = true) -> void:
 		push_warning("Unknown music: %s" % music_id)
 		return
 
-	var stream = load(MUSIC_TRACKS[music_id])
-	if not stream:
-		push_error("Failed to load music: %s" % music_id)
-		return
-
 	_current_music_id = music_id
+	var stream := _music_stream(music_id)
+	if stream == null:
+		# Still on its way: _on_web_track starts it when it lands, if it is still the one wanted.
+		_music_player.stop()
+		return
+	stream.set("loop", true)
 	_music_player.stream = stream
 
 	if fade_in:
@@ -78,6 +90,54 @@ func play_music(music_id: String, fade_in: bool = true) -> void:
 	else:
 		_music_player.volume_db = 0
 		_music_player.play()
+
+func _music_stream(music_id: String) -> AudioStream:
+	if not OS.has_feature("web"):
+		return load(MUSIC_TRACKS[music_id])
+	if not _web_streams.has(music_id):
+		_web_queue.erase(music_id)
+		_web_queue.push_front(music_id)
+		_fetch_next()
+	return _web_streams.get(music_id)
+
+var _web_streams := {}
+var _web_queue: Array = []
+var _web_request: HTTPRequest = null
+var _web_fetching := ""
+
+func _setup_web_music() -> void:
+	_web_request = HTTPRequest.new()
+	_web_request.request_completed.connect(_on_web_track)
+	add_child(_web_request)
+	_web_queue = WEB_TRACKS.keys()
+
+func _fetch_next() -> void:
+	if _web_fetching != "" or _web_queue.is_empty():
+		return
+	var id: String = _web_queue.pop_front()
+	if _web_streams.has(id):
+		_fetch_next()
+		return
+	var url = JavaScriptBridge.eval("new URL('%s', window.location.href).href" % WEB_TRACKS[id])
+	if _web_request.request(str(url)) == OK:
+		_web_fetching = id
+
+func _on_web_track(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	var id := _web_fetching
+	_web_fetching = ""
+	if code == 200:
+		if (WEB_TRACKS[id] as String).ends_with(".ogg"):
+			_web_streams[id] = AudioStreamOggVorbis.load_from_buffer(body)
+		else:
+			var mp3 := AudioStreamMP3.new()
+			mp3.data = body
+			_web_streams[id] = mp3
+		print("[AudioController] fetched %s" % id)
+		if id == _current_music_id and not _music_player.playing:
+			play_music(id)
+	else:
+		push_warning("Music %s did not arrive (%d); the game goes on without it" % [id, code])
+	_fetch_next()
 
 func stop_music(fade_out: bool = true) -> void:
 	if not _music_player.playing:

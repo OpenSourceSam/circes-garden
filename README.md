@@ -15,7 +15,7 @@ Play on a laptop or desktop with a keyboard (Chrome, Edge or Firefox). On a phon
 
 ## Try it in five minutes
 
-1. Open **[the browser version](https://opensourcesam.github.io/circes-garden/)**. The first visit downloads about 60 MB, which takes 10 to 30 seconds.
+1. Open **[the browser version](https://opensourcesam.github.io/circes-garden/)**. The first visit downloads about 12 MB, which takes 5 to 20 seconds; the music follows while you play.
 2. Click **Start Game**.
 3. The prologue is a short series of paintings with narration. Press **Enter** to turn each one, or **Esc** to skip it.
 4. On the island, hold the **arrow keys** (or **W A S D**) to walk. The box in the top-left corner always shows what to do next.
